@@ -201,7 +201,7 @@ Use these official debugging tools to test social media previews:
 ## 🚀 Deployment Notes
 
 1. **Environment Variables**
-   - Ensure `VITE_API_URL` is set correctly in client environment
+   - The client calls the API on its own host (`/api/...`)
    - Update domain names in nginx configuration files
 
 2. **FFmpeg Requirement**

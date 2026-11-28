@@ -18,11 +18,9 @@ export function errorMessage(err: unknown, fallback: string): string {
   return fallback;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-
-const api = axios.create({
-  baseURL: API_BASE_URL,
-});
+// The API is on the same host as the client (vidz.jobe.wtf/api/...; `npm run dev` proxies
+// those paths to the server), so every request is a relative path.
+const api = axios.create();
 
 // Add auth token to requests
 api.interceptors.request.use((config) => {
@@ -72,7 +70,7 @@ export const keysApi = {
 };
 
 /** The endpoint the share shortcut posts to. */
-export const SHARE_ENDPOINT = `${API_BASE_URL}/api/share`;
+export const SHARE_ENDPOINT = `${window.location.origin}/api/share`;
 
 // Video API
 export const videoApi = {
@@ -144,7 +142,7 @@ export const videoApi = {
 };
 
 export const getVideoUrl = (filename: string): string => {
-  return `${API_BASE_URL}/uploads/videos/${filename}`;
+  return `/uploads/videos/${filename}`;
 };
 
 /** True once the server has finished converting the video (older videos have no status). */
@@ -154,6 +152,6 @@ export const isReady = (video: VideoMetadata): boolean => !video.status || video
 export const shareUrlFor = (shortId: string): string => `${window.location.origin}/v/${shortId}`;
 
 export const getThumbnailUrl = (filename: string): string => {
-  return `${API_BASE_URL}/uploads/thumbnails/${filename}`;
+  return `/uploads/thumbnails/${filename}`;
 };
 

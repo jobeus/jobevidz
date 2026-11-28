@@ -168,7 +168,7 @@ ngrok http 3000
 # Example: https://abc123.ngrok.io/v/YOUR_SHORT_ID
 ```
 
-**Note:** Update `VITE_API_URL` in client to use the ngrok URL for proper API calls.
+**Note:** Tunnel the Vite dev server (:5173); it proxies the API paths to the server.
 
 ## 📊 Expected Responses
 

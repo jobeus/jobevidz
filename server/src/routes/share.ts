@@ -47,11 +47,10 @@ const EXT_BY_TYPE: Record<string, string> = {
   'video/3gpp': '.3gp',
 };
 
-/** Where people open videos: the public site, not the API host. */
+/** Where people open videos: the host the share came in on, unless PUBLIC_URL says otherwise. */
 function publicBaseUrl(req: AuthRequest): string {
   return (
     process.env.PUBLIC_URL ||
-    process.env.ALLOWED_ORIGINS?.split(',')[0]?.trim() ||
     `${req.protocol}://${req.get('host')}`
   ).replace(/\/$/, '');
 }

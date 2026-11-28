@@ -202,7 +202,6 @@ The following should be tested in a deployed environment:
 - [ ] Verify FFmpeg is installed on server
 - [ ] Ensure `uploads/thumbnails/` directory exists and is writable
 - [ ] Update domain names in nginx configuration
-- [ ] Update `VITE_API_URL` in client environment
 - [ ] Deploy server code
 - [ ] Deploy client code
 - [ ] Reload nginx configuration

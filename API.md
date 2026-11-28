@@ -2,9 +2,8 @@
 
 ## Base URLs
 
-- **Development**: `http://localhost:3000`
-- **Production API**: `https://vidzapi.jobe.wtf`
-- **Production Frontend**: `https://vidz.jobe.wtf`
+- **Production**: `https://vidz.jobe.wtf` (the site and the API share the host: `/api/...`)
+- **Development**: `http://localhost:3000` (or `http://localhost:5173`, which proxies the API paths there)
 
 ## Authentication
 
@@ -645,22 +644,9 @@ RateLimit-Reset: 1633024800
 
 ## CORS
 
-**Development:**
-- Allowed Origins: `http://localhost:5173`, `http://localhost:5174`
-- Credentials: Enabled
-
-**Production:**
-- Allowed Origins: `https://vidz.jobe.wtf`, `https://vidzapi.jobe.wtf`
-- Credentials: Enabled
-- Hardcoded for security (not configurable via environment variables)
-
-**CORS Headers:**
-```
-Access-Control-Allow-Origin: <origin>
-Access-Control-Allow-Credentials: true
-Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS
-Access-Control-Allow-Headers: Content-Type, Authorization
-```
+None: the web client is served from the same host as the API. Scripts and the share
+shortcut send no `Origin` and need none. Uploaded media (`/uploads/`) answers with
+`Access-Control-Allow-Origin: *` so embedded players work anywhere.
 
 ---
 
@@ -782,6 +768,5 @@ For issues or questions:
 - **FFmpeg not found**: Install FFmpeg and ensure it's in PATH
 - **yt-dlp not found**: Install yt-dlp and ensure it's in PATH
 - **Rate limited**: Wait 15 minutes or reduce request frequency
-- **CORS error**: Verify origin is in allowed list
 - **Token expired**: Re-authenticate to get a new token
 

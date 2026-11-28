@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -57,24 +56,8 @@ app.use((req, res, next) => {
   })(req, res, next);
 });
 
-// CORS configuration - restrict in production
-const allowedOrigins = isProduction
-  ? (process.env.ALLOWED_ORIGINS?.split(',') || ['https://yourdomain.com'])
-  : ['http://localhost:5173', 'http://localhost:5174'];
-
-app.use(cors({
-  origin: (origin, callback) => {
-    // Allow requests with no origin (mobile apps, Postman, etc.)
-    if (!origin) return callback(null, true);
-
-    if (allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true,
-}));
+// No CORS: the client is served from the same host as the API (vidz.jobe.wtf), and
+// Apache adds Access-Control-Allow-Origin to /uploads/ for players embedded elsewhere.
 
 // Rate limiting
 const limiter = rateLimit({

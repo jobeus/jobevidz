@@ -25,7 +25,7 @@ A modern, production-ready video upload and sharing platform built with Node.js,
 - **🖼️ Rich Previews**: Thumbnails, titles, and descriptions in all shared links
 
 ### Production Features
-- **🔒 Environment-Based CORS**: Hardcoded production domains for security
+- **🏠 One host**: the client and the API both live on vidz.jobe.wtf (no CORS)
 - **⚡ Rate Limiting**: 100 requests per 15 minutes in production (configurable)
 - **📝 Production Logging**: Structured JSON logging with Pino for monitoring and debugging
 - **🛡️ Security Headers**: Helmet middleware for comprehensive security
@@ -145,10 +145,8 @@ DATA_DIR=../data
 LOG_LEVEL=info  # Options: trace, debug, info, warn, error, fatal
 ```
 
-**Client (.env):**
-```env
-VITE_API_URL=http://localhost:3000
-```
+**Client:** no settings. The Vite dev server proxies `/api/`, `/v/` (JSON), `/embed/`,
+`/oembed` and `/uploads/` to the server on :3000, as Apache does on vidz.jobe.wtf.
 
 ### Development
 
@@ -185,12 +183,12 @@ and checks that `/health` answers. A failed build never touches the running vers
 release that doesn't answer is switched back automatically.
 
 On grizzly everything is under `/srv/apps/jobevidz`: `current` is the live release, and
-`shared/` holds what outlives releases, linked into each one: `.env` (600), `client/.env`
-(the client's build settings), `uploads/` (videos, thumbnails, metadata) and `data/`. The
+`shared/` holds what outlives releases, linked into each one: `.env` (600), `uploads/` (videos, thumbnails, metadata) and `data/`. The
 unit is `app@jobevidz` (a template in jobepanel); it sets
 `APP_SOCKET=/run/apps/jobevidz/app.sock` and the API listens there. Apache serves
-`/srv/apps/jobevidz/current/client/dist` for vidz.jobe.wtf and proxies the API to the socket
-(vhosts in jobepanel, `servers/grizzly/apache/sites-available/jobe.wtf.conf`).
+`/srv/apps/jobevidz/current/client/dist` for vidz.jobe.wtf and proxies the API paths on the
+same host to the socket (the `[[jobevidz.site]]` entries in jobepanel's
+`servers/grizzly/deployd/apps.toml`). The old API host, vidzapi.jobe.wtf, only redirects there.
 
 ```
 deploy status               # what is live, on grizzly
@@ -238,7 +236,6 @@ See [TESTING_GUIDE.md](./TESTING_GUIDE.md) for step-by-step testing instructions
 - **Protected Routes**: Middleware to protect sensitive endpoints
 - **File Validation**: Type and size validation for uploads
 - **Ownership Checks**: Users can only modify/delete their own videos
-- **CORS Protection**: Environment-based CORS with hardcoded production domains
 - **Rate Limiting**: 100 requests per 15 minutes per IP in production
 - **Security Headers**: Helmet middleware for comprehensive HTTP security headers
 - **Request Size Limits**: 10MB for JSON payloads, 1GB for video uploads (configurable)

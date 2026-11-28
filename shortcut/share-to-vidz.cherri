@@ -19,7 +19,7 @@
 
 #question APIKey "Paste your vidz API key (vidz.jobe.wtf, then Account)" ""
 
-const Endpoint = "https://vidzapi.jobe.wtf/api/share"
+const Endpoint = "https://vidz.jobe.wtf/api/share"
 // The question fills in this Text action when the shortcut is added.
 @apiKey = text(APIKey)
 
