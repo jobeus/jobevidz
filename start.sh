@@ -11,4 +11,5 @@ if [ -f .env ]; then
     set +a
 fi
 
-exec /usr/bin/node server/dist/index.js
+# server/otel.mjs: traces, metrics and logs to neon (nothing without its token in .env)
+exec /usr/bin/node --import ./server/otel.mjs server/dist/index.js
