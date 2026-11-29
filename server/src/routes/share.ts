@@ -188,6 +188,12 @@ router.post('/', authenticateToken, async (req: AuthRequest, res: Response): Pro
   }
 });
 
+// GET /api/share/check: is this key (or sign-in) good? The Android share page asks before it
+// uploads a video, so a bad key fails in a moment instead of after the whole upload.
+router.get('/check', authenticateToken, (req: AuthRequest, res: Response) => {
+  res.type('text/plain').send(`${req.user!.username}\n`);
+});
+
 // Anything other than POST gets a short usage note.
 router.all('/', (_req, res) => {
   fail(res, 405, 'POST a link or a video here with your API key. See the Account page at vidz.jobe.wtf.');

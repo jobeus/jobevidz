@@ -111,8 +111,9 @@ export default function Account() {
           Share from Android
         </h2>
         <p className="account-text">
-          On Android, vidz installs from Chrome and appears in the share sheet itself, no app needed. Send Android
-          friends <a href="/share">{window.location.host}/share</a> with a key: it walks them through it.
+          On Android, vidz installs from Chrome and shows up in the share sheet itself, no app needed. Open{' '}
+          <a href="/share">{window.location.host}/share</a> in Chrome on the phone: signed in, it makes the phone’s key
+          by itself. Send Android friends the same link; they sign in to their own account there.
         </p>
       </section>
 

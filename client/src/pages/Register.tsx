@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../utils/useAuth';
 import { authApi, errorMessage } from '../services/api';
 
@@ -12,6 +12,9 @@ export default function Register() {
   const [busy, setBusy] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  // ?next=/share sends people back where they came from (same-site paths only)
+  const next = useSearchParams()[0].get('next') || '';
+  const after = next.startsWith('/') && !next.startsWith('//') ? next : '/dashboard';
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -28,7 +31,7 @@ export default function Register() {
     try {
       const response = await authApi.register({ username, email, password });
       login(response.token, response.user);
-      navigate('/dashboard');
+      navigate(after);
     } catch (err) {
       setError(errorMessage(err, "Couldn't create the account. Try again."));
     } finally {
@@ -86,7 +89,7 @@ export default function Register() {
         </button>
       </form>
       <p className="auth-alt">
-        Already have an account? <Link to="/login">Sign in</Link>
+        Already have an account? <Link to={next ? `/login?next=${encodeURIComponent(after)}` : '/login'}>Sign in</Link>
       </p>
     </main>
   );

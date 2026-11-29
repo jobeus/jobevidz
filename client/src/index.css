@@ -923,3 +923,9 @@ textarea {
   margin-top: 16px;
   accent-color: var(--key);
 }
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}

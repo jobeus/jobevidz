@@ -2,9 +2,17 @@ import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../types/index.js';
 import { verifyToken } from '../utils/auth.js';
 import { isApiKey, userForApiKey } from '../utils/apiKeys.js';
+import { logger } from '../utils/logger.js';
 
 /** Errors as plain text for /api/share, whose callers (like the iOS shortcut) show replies as they are. */
 function deny(req: AuthRequest, res: Response, status: number, message: string): void {
+  // why, never the credential itself (its shape only), so a failed share can be explained later
+  const sent = (req.headers['authorization'] || '').trim();
+  const token = sent.split(/\s+/)[1] || '';
+  logger.info(
+    { path: req.originalUrl.split('?')[0], status, reason: message, scheme: sent.split(/\s+/)[0] || null, tokenLength: token.length, apiKeyShape: token.startsWith('vz_') },
+    'Auth refused',
+  );
   if (req.baseUrl === '/api/share') res.status(status).type('text/plain').send(`${message}\n`);
   else res.status(status).json({ error: message });
 }
