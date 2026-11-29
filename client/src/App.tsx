@@ -9,6 +9,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import VideoPlayer from './pages/VideoPlayer';
 import Account from './pages/Account';
+import Share from './pages/Share';
 
 export default function App() {
   return (
@@ -43,6 +44,7 @@ export default function App() {
               {/* adding videos now happens on My videos */}
               <Route path="/upload" element={<Navigate to="/dashboard" replace />} />
               <Route path="/upload-url" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/share" element={<Share />} />
               <Route path="/v/:shortId" element={<VideoPlayer />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -2,8 +2,8 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // The API shares the client's host (vidz.jobe.wtf, where Apache proxies these paths to the
-// server), so in development the same paths go to the server on :3000.
-const server = 'http://localhost:3000'
+// server), so in development the same paths go to the server on :3000 (or $VIDZ_API).
+const server = process.env.VIDZ_API || 'http://localhost:3000'
 
 // https://vite.dev/config/
 export default defineConfig({

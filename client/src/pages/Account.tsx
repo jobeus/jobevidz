@@ -106,6 +106,16 @@ export default function Account() {
         </a>
       </section>
 
+      <section className="account-section" aria-labelledby="android-heading">
+        <h2 id="android-heading" className="section-title">
+          Share from Android
+        </h2>
+        <p className="account-text">
+          On Android, vidz installs from Chrome and appears in the share sheet itself, no app needed. Send Android
+          friends <a href="/share">{window.location.host}/share</a> with a key: it walks them through it.
+        </p>
+      </section>
+
       <section className="account-section" aria-labelledby="keys-heading">
         <h2 id="keys-heading" className="section-title">
           API keys

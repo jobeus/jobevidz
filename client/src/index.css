@@ -916,3 +916,10 @@ textarea {
     transition: none !important;
   }
 }
+.share-progress {
+  width: 100%;
+  max-width: var(--measure);
+  height: 10px;
+  margin-top: 16px;
+  accent-color: var(--key);
+}
