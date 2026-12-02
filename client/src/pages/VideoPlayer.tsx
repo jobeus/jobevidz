@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { videoApi, getVideoUrl, getThumbnailUrl, errorMessage, isReady } from '../services/api';
+import { videoApi, getVideoUrl, getThumbnailUrl, errorMessage, isReady, shareUrlFor } from '../services/api';
 import type { VideoMetadata } from '../types/index';
 import { useAuth } from '../utils/useAuth';
 import { useCopy } from '../utils/useCopy';
 import { displayTitle, formatDate, formatDuration, formatFileSize } from '../utils/format';
+import { startTimeFrom } from '../utils/timestamp';
 import ShortLink from '../components/ShortLink';
+import VideoMenu from '../components/VideoMenu';
 import Icon from '../components/Icon';
 
 const POLL_MS = 3000;
@@ -23,6 +25,20 @@ export default function VideoPlayer() {
   const [draft, setDraft] = useState({ title: '', description: '' });
   const [busy, setBusy] = useState(false);
   const embedCopy = useCopy();
+  const playerRef = useRef<HTMLVideoElement>(null);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [menu, setMenu] = useState<{ x: number; y: number; time: number } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+
+  // `?t=1m30s` or `#t=90` in the address: start there, and jump again if it changes.
+  const { search, hash } = useLocation();
+  const startTime = startTimeFrom(search, hash);
+  const seekToStart = useCallback(() => {
+    const player = playerRef.current;
+    if (!player || startTime === null || player.readyState < HTMLMediaElement.HAVE_METADATA) return;
+    if (!player.duration || startTime < player.duration) player.currentTime = startTime;
+  }, [startTime]);
+  useEffect(seekToStart, [seekToStart]);
 
   // State is only set in promise callbacks, so effects may call this.
   const load = useCallback(() => {
@@ -61,6 +77,16 @@ export default function VideoPlayer() {
   const ready = isReady(video);
   const isOwner = user?.id === video.userId;
   const title = displayTitle(video);
+  const openMenu = (e: MouseEvent<HTMLVideoElement>) => {
+    // Already open: let this right-click show the browser's own menu instead.
+    if (menu) {
+      setMenu(null);
+      return;
+    }
+    e.preventDefault();
+    setMenu({ x: e.clientX, y: e.clientY, time: e.currentTarget.currentTime });
+  };
+
   const embedCode = `<iframe src="${window.location.origin}/embed/${video.shortId}" width="640" height="360" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
 
   const startEdit = () => {
@@ -105,12 +131,16 @@ export default function VideoPlayer() {
         {ready ? (
           <video
             key={video.filename}
+            ref={playerRef}
             className="stage-video"
             controls
             playsInline
             preload="metadata"
             poster={video.thumbnailFilename ? getThumbnailUrl(video.thumbnailFilename) : undefined}
             src={getVideoUrl(video.filename)}
+            onLoadedMetadata={seekToStart}
+            onTimeUpdate={(e) => setCurrentTime(Math.floor(e.currentTarget.currentTime))}
+            onContextMenu={openMenu}
           />
         ) : processing ? (
           <div className="stage-state" role="status">
@@ -128,6 +158,10 @@ export default function VideoPlayer() {
           </div>
         )}
       </div>
+
+      {menu && ready && (
+        <VideoMenu x={menu.x} y={menu.y} time={menu.time} url={shareUrlFor(video.shortId)} onClose={closeMenu} />
+      )}
 
       <div className="wrap watch-body">
         <div className="watch-main">
@@ -169,7 +203,7 @@ export default function VideoPlayer() {
             </>
           )}
 
-          <ShortLink shortId={video.shortId} />
+          <ShortLink shortId={video.shortId} currentTime={ready ? currentTime : undefined} />
 
           {!editing && video.description && <p className="watch-description">{video.description}</p>}
         </div>

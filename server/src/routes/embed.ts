@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { getVideoIdFromShortId } from '../utils/idGenerator.js';
 import { readVideoMetadata } from '../utils/fileStorage.js';
 import { logger } from '../utils/logger.js';
+import { parseTimestamp, timestampQuery } from '../utils/timestamp.js';
 
 const router = Router();
 
@@ -11,7 +12,8 @@ const router = Router();
 function generateEmbedHTML(
   video: any,
   baseUrl: string,
-  videoUrl: string
+  videoUrl: string,
+  start: number | null
 ): string {
   // Escape HTML entities in text content
   const escapeHtml = (text: string): string => {
@@ -24,7 +26,7 @@ function generateEmbedHTML(
   };
 
   const title = escapeHtml(video.title || 'Video');
-  const shareUrl = `${baseUrl}/v/${video.shortId}`;
+  const shareUrl = `${baseUrl}/v/${video.shortId}${timestampQuery(start)}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -119,6 +121,7 @@ function generateEmbedHTML(
     <div class="embed-container">
       <div class="video-wrapper">
         <video 
+          id="player"
           controls 
           autoplay 
           preload="metadata"
@@ -135,6 +138,18 @@ function generateEmbedHTML(
         </a>
       </div>
     </div>
+    <script>
+      // Timestamp links: /embed/abc?t=1m30s (read by the server) or /embed/abc#t=90.
+      (function () {
+        var start = ${start ?? 'null'};
+        var m = /(?:^|[#&])t=(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s?)?(?:&|$)/i.exec(location.hash);
+        if (m && (m[1] || m[2] || m[3])) start = (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0);
+        if (!start) return;
+        var v = document.getElementById('player');
+        var seek = function () { if (!v.duration || start < v.duration) v.currentTime = start; };
+        if (v.readyState >= 1) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
+      })();
+    </script>
   </body>
 </html>`;
 }
@@ -237,7 +252,7 @@ ${failed ? '' : '<meta http-equiv="refresh" content="10" />'}
     const videoUrl = `${baseUrl}/uploads/videos/${video.filename}`;
 
     // Generate and send embed HTML
-    const html = generateEmbedHTML(video, baseUrl, videoUrl);
+    const html = generateEmbedHTML(video, baseUrl, videoUrl, parseTimestamp(req.query.t));
     
     // Set headers to allow embedding
     res.setHeader('Content-Type', 'text/html; charset=utf-8');

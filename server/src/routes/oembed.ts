@@ -3,6 +3,7 @@ import { getVideoIdFromShortId } from '../utils/idGenerator.js';
 import { readVideoMetadata } from '../utils/fileStorage.js';
 import { logger } from '../utils/logger.js';
 import { thumbnailSize } from '../utils/videoMetadata.js';
+import { parseTimestamp, timestampQuery } from '../utils/timestamp.js';
 
 const router = Router();
 
@@ -13,9 +14,10 @@ function generateOEmbedJSON(
   video: any,
   baseUrl: string,
   maxWidth?: number,
-  maxHeight?: number
+  maxHeight?: number,
+  start: number | null = null
 ): any {
-  const embedUrl = `${baseUrl}/embed/${video.shortId}`;
+  const embedUrl = `${baseUrl}/embed/${video.shortId}${timestampQuery(start)}`;
   const thumbnailUrl = video.thumbnailFilename 
     ? `${baseUrl}/uploads/thumbnails/${video.thumbnailFilename}`
     : undefined;
@@ -61,9 +63,10 @@ function generateOEmbedXML(
   video: any,
   baseUrl: string,
   maxWidth?: number,
-  maxHeight?: number
+  maxHeight?: number,
+  start: number | null = null
 ): string {
-  const data = generateOEmbedJSON(video, baseUrl, maxWidth, maxHeight);
+  const data = generateOEmbedJSON(video, baseUrl, maxWidth, maxHeight, start);
   
   const escapeXml = (text: string): string => {
     return text
@@ -121,6 +124,8 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
     }
 
     const shortId = urlMatch[1];
+    // A timestamp link (…/v/abc?t=1m30s or #t=90) embeds starting there.
+    const start = parseTimestamp(/[?&#]t=([^&#]+)/.exec(url)?.[1]);
 
     // Get video metadata
     const videoId = await getVideoIdFromShortId(shortId);
@@ -146,11 +151,11 @@ router.get('/', async (req: Request, res: Response): Promise<void> => {
 
     // Generate response based on format
     if (format === 'xml') {
-      const xml = generateOEmbedXML(video, baseUrl, maxWidth, maxHeight);
+      const xml = generateOEmbedXML(video, baseUrl, maxWidth, maxHeight, start);
       res.setHeader('Content-Type', 'text/xml; charset=utf-8');
       res.send(xml);
     } else {
-      const json = generateOEmbedJSON(video, baseUrl, maxWidth, maxHeight);
+      const json = generateOEmbedJSON(video, baseUrl, maxWidth, maxHeight, start);
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.json(json);
     }

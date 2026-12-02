@@ -3,6 +3,7 @@ import { getVideoIdFromShortId } from '../utils/idGenerator.js';
 import { readVideoMetadata } from '../utils/fileStorage.js';
 import { logger } from '../utils/logger.js';
 import { thumbnailSize } from '../utils/videoMetadata.js';
+import { parseTimestamp, timestampQuery } from '../utils/timestamp.js';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -52,10 +53,14 @@ function generateMetaTags(
   video: any,
   baseUrl: string,
   videoUrl: string,
-  thumbnailUrl: string | null
+  thumbnailUrl: string | null,
+  start: number | null
 ): string {
-  const shareUrl = `${baseUrl}/v/${video.shortId}`;
-  const embedUrl = `${baseUrl}/embed/${video.shortId}`;
+  // A timestamp link (?t=1m30s) previews as itself: the page, player and oEmbed all start there.
+  // The canonical link stays the plain one.
+  const canonicalUrl = `${baseUrl}/v/${video.shortId}`;
+  const shareUrl = `${canonicalUrl}${timestampQuery(start)}`;
+  const embedUrl = `${baseUrl}/embed/${video.shortId}${timestampQuery(start)}`;
 
   // Escape HTML entities in text content
   const escapeHtml = (text: string): string => {
@@ -135,7 +140,7 @@ function generateMetaTags(
     <meta name="duration" content="${Math.floor(video.duration)}" />
 
     <!-- Canonical URL -->
-    <link rel="canonical" href="${shareUrl}" />
+    <link rel="canonical" href="${canonicalUrl}" />
   `;
 }
 
@@ -220,7 +225,7 @@ router.get('/:shortId', async (req: Request<{ shortId: string }>, res: Response)
     const clientHtml = await getClientIndexTemplate();
 
     // Generate meta tags
-    const metaTags = generateMetaTags(metadata, baseUrl, videoUrl, thumbnailUrl);
+    const metaTags = generateMetaTags(metadata, baseUrl, videoUrl, thumbnailUrl, parseTimestamp(req.query.t));
 
     // Inject meta tags into the <head> section
     // Replace the existing <title> and inject our meta tags after <head>
