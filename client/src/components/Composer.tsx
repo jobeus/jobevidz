@@ -2,12 +2,13 @@ import { useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { videoApi, errorMessage } from '../services/api';
 import type { VideoMetadata } from '../types/index';
 import Icon from './Icon';
+import { describeUpload, type UploadProgress } from '../utils/uploadRate';
 
 /** Paste a link or drop a file. Either way the new video comes back at once, still processing. */
 export default function Composer({ onAdded }: { onAdded: (video: VideoMetadata) => void }) {
   const [link, setLink] = useState('');
   const [importing, setImporting] = useState(false);
-  const [upload, setUpload] = useState<{ name: string; percent: number } | null>(null);
+  const [upload, setUpload] = useState<{ name: string; progress: UploadProgress | null } | null>(null);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
@@ -29,10 +30,10 @@ export default function Composer({ onAdded }: { onAdded: (video: VideoMetadata) 
 
   const uploadFile = async (file: File) => {
     setError('');
-    setUpload({ name: file.name, percent: 0 });
+    setUpload({ name: file.name, progress: null });
     try {
       const title = file.name.replace(/\.[^.]+$/, '');
-      const { video } = await videoApi.upload(file, title, '', (percent) => setUpload({ name: file.name, percent }));
+      const { video } = await videoApi.upload(file, title, '', (progress) => setUpload({ name: file.name, progress }));
       onAdded(video);
     } catch (err) {
       setError(errorMessage(err, `Couldn't upload ${file.name}. Try again.`));
@@ -41,6 +42,8 @@ export default function Composer({ onAdded }: { onAdded: (video: VideoMetadata) 
       if (fileInput.current) fileInput.current.value = '';
     }
   };
+
+  const percent = upload?.progress?.percent ?? 0;
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault();
@@ -90,11 +93,12 @@ export default function Composer({ onAdded }: { onAdded: (video: VideoMetadata) 
         <div className="composer-upload" role="status">
           <div className="composer-upload-text">
             <span className="composer-upload-name">{upload.name}</span>
-            <span>{upload.percent < 100 ? `Uploading ${upload.percent}%` : 'Upload finished'}</span>
+            <span>{percent < 100 ? `Uploading ${percent}%` : 'Upload finished'}</span>
           </div>
           <div className="meter" aria-hidden="true">
-            <div className="meter-fill" style={{ width: `${upload.percent}%` }} />
+            <div className="meter-fill" style={{ width: `${percent}%` }} />
           </div>
+          {upload.progress && <span className="composer-upload-rate">{describeUpload(upload.progress)}</span>}
         </div>
       ) : (
         <label className="composer-drop">
@@ -112,7 +116,7 @@ export default function Composer({ onAdded }: { onAdded: (video: VideoMetadata) 
           <span>
             <strong>Drop a video file here</strong> or choose one
           </span>
-          <span className="composer-drop-hint">Any format, up to 1.5 GB</span>
+          <span className="composer-drop-hint">Any format, up to 5 GB</span>
         </label>
       )}
 

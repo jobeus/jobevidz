@@ -9,6 +9,7 @@ import type {
   VideoUploadResponse,
   UrlUploadRequest,
 } from '../types/index';
+import { uploadRate, type UploadProgress } from '../utils/uploadRate';
 
 /** The API's `{ error }` message from a failed request, or `fallback`. */
 export function errorMessage(err: unknown, fallback: string): string {
@@ -78,8 +79,9 @@ export const videoApi = {
     file: File,
     title: string,
     description: string,
-    onProgress?: (progress: number) => void
+    onProgress?: (progress: UploadProgress) => void
   ): Promise<VideoUploadResponse> => {
+    const rate = uploadRate();
     const formData = new FormData();
     formData.append('video', file);
     formData.append('title', title);
@@ -90,10 +92,7 @@ export const videoApi = {
         'Content-Type': 'multipart/form-data',
       },
       onUploadProgress: (progressEvent: AxiosProgressEvent) => {
-        if (progressEvent.total && onProgress) {
-          const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          onProgress(percentCompleted);
-        }
+        if (progressEvent.total && onProgress) onProgress(rate(progressEvent.loaded, progressEvent.total));
       },
     });
 

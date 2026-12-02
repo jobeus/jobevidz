@@ -194,9 +194,9 @@ async function startServer() {
     const server = SOCKET
       ? app.listen(SOCKET, started)
       : app.listen(Number(PORT), HOST as string, started);
-    // Node drops a request whose body is still arriving after 5 minutes by default; a 1.5 GB
-    // upload on a slow connection takes far longer, so allow up to 2 hours.
-    server.requestTimeout = 2 * 60 * 60 * 1000;
+    // Node drops a request whose body is still arriving after 5 minutes by default; a 5 GB
+    // upload on a slow connection takes far longer (~70 min at 10 Mbit/s), so allow up to 4 hours.
+    server.requestTimeout = 4 * 60 * 60 * 1000;
 
     // Graceful shutdown
     const gracefulShutdown = (signal: string, exitCode = 0) => {

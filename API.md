@@ -118,7 +118,7 @@ Content-Type: multipart/form-data
 ```
 
 **Form Data:**
-- `video` (file, required): Video file (max 1.5GB)
+- `video` (file, required): Video file (max 5GB)
 - `title` (string, required): Video title
 - `description` (string, optional): Video description
 
@@ -585,7 +585,7 @@ All endpoints may return the following error responses:
 ```
 
 **Common Causes:**
-- Video file exceeds MAX_FILE_SIZE (default: 1.5GB)
+- Video file exceeds MAX_FILE_SIZE (default: 5GB)
 - JSON payload exceeds 10MB limit
 
 ### 429 Too Many Requests
@@ -677,7 +677,7 @@ The API includes comprehensive security headers via Helmet middleware:
 - Applies to: Form submissions
 
 **File Uploads:**
-- Maximum: 1.5GB (configurable via `MAX_FILE_SIZE` environment variable)
+- Maximum: 5GB (configurable via `MAX_FILE_SIZE` environment variable)
 - Applies to: Video file uploads via multipart/form-data
 
 **Exceeding Limits:**

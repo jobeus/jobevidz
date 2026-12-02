@@ -27,7 +27,7 @@ import { logger } from '../utils/logger.js';
 
 const router = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MAX_BYTES = parseInt(process.env.MAX_FILE_SIZE || '1610612736');
+const MAX_BYTES = parseInt(process.env.MAX_FILE_SIZE || '5368709120');
 
 const multipart = multer({
   storage: multer.diskStorage({

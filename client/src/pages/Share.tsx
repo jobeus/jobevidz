@@ -4,6 +4,7 @@ import axios from 'axios';
 import ShortLink from '../components/ShortLink';
 import Icon from '../components/Icon';
 import { useAuth } from '../utils/useAuth';
+import { describeUpload, uploadRate, type UploadProgress } from '../utils/uploadRate';
 
 // "Share to vidz" on Android. Installed from Chrome, vidz shows up in the share sheet (the
 // manifest's share_target); public/sw.js keeps what was shared and opens /share?shared=1,
@@ -23,7 +24,7 @@ interface Shared {
 type Step =
   | { kind: 'setup' }
   | { kind: 'needKey' }
-  | { kind: 'sending'; percent: number | null }
+  | { kind: 'sending'; progress: UploadProgress | null }
   | { kind: 'done'; shortId: string }
   | { kind: 'error'; message: string; retry?: boolean };
 
@@ -207,7 +208,7 @@ export default function Share() {
   const send = useCallback(async () => {
     const item = shared.current;
     if (!item) return;
-    setStep({ kind: 'sending', percent: null });
+    setStep({ kind: 'sending', progress: null });
     setKeyError('');
     const key = await usableKey();
     if (!key) {
@@ -222,15 +223,10 @@ export default function Share() {
         const form = new FormData();
         form.append('video', item.file);
         if (item.title) form.append('title', item.title);
-        setStep({ kind: 'sending', percent: 0 });
+        const rate = uploadRate();
         reply = await axios.post<{ shortId: string }>('/api/share?format=json', form, {
           headers,
-          onUploadProgress: (e) =>
-            e.total &&
-            setStep({
-              kind: 'sending',
-              percent: Math.round((e.loaded * 100) / e.total),
-            }),
+          onUploadProgress: (e) => e.total && setStep({ kind: 'sending', progress: rate(e.loaded, e.total) }),
         });
       } else {
         const url = (item.url || item.text).match(/https?:\/\/\S+/)?.[0] || item.url || item.text;
@@ -324,9 +320,14 @@ export default function Share() {
       <main className="wrap page account">
         <h1 className="page-title">Sharing to vidz…</h1>
         <p className="account-text" role="status">
-          {step.percent === null ? 'Getting ready…' : `Uploading the video: ${step.percent}%`}
+          {step.progress === null ? 'Getting ready…' : `Uploading the video: ${step.progress.percent}%`}
         </p>
-        {step.percent !== null && <progress className="share-progress" max={100} value={step.percent} />}
+        {step.progress !== null && (
+          <>
+            <progress className="share-progress" max={100} value={step.progress.percent} />
+            <p className="account-text upload-rate">{describeUpload(step.progress)}</p>
+          </>
+        )}
       </main>
     );
   }

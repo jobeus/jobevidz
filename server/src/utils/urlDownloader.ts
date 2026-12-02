@@ -103,7 +103,7 @@ async function downloadOnce(url: string, tempId: string): Promise<DownloadedVide
     '-S', 'vcodec:h264,acodec:aac',
     '--merge-output-format', 'mkv',
     '--no-playlist',
-    '--max-filesize', process.env.MAX_FILE_SIZE || '1610612736',
+    '--max-filesize', process.env.MAX_FILE_SIZE || '5368709120',
     '--write-info-json',
     '--output', `${base}.%(ext)s`,
     url,
