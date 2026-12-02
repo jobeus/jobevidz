@@ -112,7 +112,7 @@ export default function Composer({ onAdded }: { onAdded: (video: VideoMetadata) 
           <span>
             <strong>Drop a video file here</strong> or choose one
           </span>
-          <span className="composer-drop-hint">Any format, up to 1 GB</span>
+          <span className="composer-drop-hint">Any format, up to 1.5 GB</span>
         </label>
       )}
 

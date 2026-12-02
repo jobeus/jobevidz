@@ -27,7 +27,7 @@ import { logger } from '../utils/logger.js';
 
 const router = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MAX_BYTES = parseInt(process.env.MAX_FILE_SIZE || '1073741824');
+const MAX_BYTES = parseInt(process.env.MAX_FILE_SIZE || '1610612736');
 
 const multipart = multer({
   storage: multer.diskStorage({
@@ -152,7 +152,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res: Response): Pro
       try {
         size = await saveRawBody(req, stored);
       } catch {
-        fail(res, 413, 'That video is too big (the limit is 1 GB) or the upload was cut off.');
+        fail(res, 413, `That video is too big (the limit is ${(MAX_BYTES / 2 ** 30).toFixed(1).replace(/\.0$/, '')} GB) or the upload was cut off.`);
         return;
       }
     }

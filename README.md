@@ -6,7 +6,7 @@ A modern, production-ready video upload and sharing platform built with Node.js,
 
 ### Core Features
 - **🔐 Secure Authentication**: User registration and login with bcrypt password hashing and JWT tokens
-- **☁️ Video Upload**: Upload videos up to 1GB with real-time progress tracking
+- **☁️ Video Upload**: Upload videos up to 1.5GB with real-time progress tracking
 - **🌐 URL-Based Upload**: Download and upload videos from YouTube, Instagram, TikTok, and other platforms using yt-dlp
 - **📹 Multiple Formats**: Support for MP4, MOV, MKV, AVI, and WebM video formats
 - **🔗 Short URLs**: Automatically generated 5-character alphanumeric short URLs for easy sharing
@@ -135,7 +135,7 @@ JWT_SECRET=your-super-secret-jwt-key-change-this-in-production
 JWT_EXPIRES_IN=7d
 
 # File Upload
-MAX_FILE_SIZE=1073741824  # 1GB in bytes
+MAX_FILE_SIZE=1610612736  # 1.5GB in bytes
 
 # Directories
 UPLOAD_DIR=../uploads
@@ -238,7 +238,7 @@ See [TESTING_GUIDE.md](./TESTING_GUIDE.md) for step-by-step testing instructions
 - **Ownership Checks**: Users can only modify/delete their own videos
 - **Rate Limiting**: 100 requests per 15 minutes per IP in production
 - **Security Headers**: Helmet middleware for comprehensive HTTP security headers
-- **Request Size Limits**: 10MB for JSON payloads, 1GB for video uploads (configurable)
+- **Request Size Limits**: 10MB for JSON payloads, 1.5GB for video uploads (configurable)
 - **Input Validation**: Comprehensive validation on all user inputs
 
 ---

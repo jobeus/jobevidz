@@ -38,7 +38,7 @@ const storage = multer.diskStorage({
 const upload = multer({
   storage,
   limits: {
-    fileSize: parseInt(process.env.MAX_FILE_SIZE || '1073741824'), // 1GB default
+    fileSize: parseInt(process.env.MAX_FILE_SIZE || '1610612736'), // 1.5 GB default
   },
   // Any video type the browser reports (some report .mkv/.flv as octet-stream). The upload
   // route then checks with ffprobe that there is a real video stream and converts to mp4.
